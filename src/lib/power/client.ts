@@ -5,6 +5,10 @@
 export interface PowerItem {
   id: number;
   text: string;
+  /** Nos modelos: código FIPE. */
+  back?: string | null;
+  /** Nos modelos: valor FIPE em reais. */
+  value?: number | null;
 }
 
 export interface PowerPlanItem {

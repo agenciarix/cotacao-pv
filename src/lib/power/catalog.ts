@@ -8,7 +8,9 @@ const toItems = (list: PowerItem[]): CatalogItem[] => list.map((i) => ({ code: S
 
 function yearFromText(text: string): number {
   const m = text.match(/(19|20)\d{2}/);
-  return m ? Number(m[0]) : NaN;
+  if (m) return Number(m[0]);
+  // O Power lista "Zero KM" (id 32000) antes dos anos.
+  return new Date().getFullYear();
 }
 
 /** Catálogo do próprio Power: marca > ano > modelo, com os ids que a cotação exige. */
@@ -37,6 +39,8 @@ export function powerCatalog(client: PowerClient): VehicleCatalog {
         brand: brand.text,
         model: model.text,
         year: yearFromText(year.text),
+        fipeCode: model.back ?? undefined,
+        fipeValueCents: typeof model.value === "number" ? Math.round(model.value * 100) : undefined,
         refs: { cb: brandId, mdlYr: yearId, mdl: modelId },
       };
     },

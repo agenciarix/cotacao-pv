@@ -40,3 +40,19 @@ Todos devolvem `[{ id, text }]`. A ordem é marca, depois **ano**, depois modelo
 - `plans[].price` é a mensalidade do plano e `acquisitionPrice` é a taxa de adesão.
 - `tppId` da atualização recebe o `tablePricePlanId` do plano escolhido.
 - O Power devolve `plans` vazio quando o veículo ou a cidade não são aceitos.
+
+## Testado na conta da VIX (2026-11-29, só leitura)
+
+- `stt`, `ct?st=8` (Espírito Santo, Vitória = 78), `cb?type=1` (108 marcas), `cb?type=2` (motos), `bmy`, `cmby` responderam 200.
+- `bmy` começa com **"Zero KM" (id 32000)** antes dos anos; o catálogo trata como ano corrente.
+- `cmby` devolve em cada modelo `back` = código FIPE e `value` = valor FIPE em reais; o catálogo repassa como `fipeCode` e `fipeValueCents`.
+- Nomes de marca do Power não são os da FIPE (ex.: "VW - VolksWagen").
+- Ainda **não** testado: `quotation/add`, `update`, `plansQuotation` (criam registro real no Power; só com ok do cliente).
+
+### Token no ambiente de nuvem do Claude
+O token fica como segredo de rede do ambiente (host `api.powercrm.com.br`, header `Authorization`), e o proxy injeta o header. Para rodar o app nesse ambiente:
+
+```
+NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt POWER_TOKEN_VIX=injetado-pelo-proxy npm run dev
+```
+(o valor de `POWER_TOKEN_VIX` é só um marcador; o proxy substitui o header). Em produção, `POWER_TOKEN_VIX` recebe o token real.
