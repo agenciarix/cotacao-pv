@@ -21,9 +21,21 @@ export function listTenants(): Tenant[] {
   return Object.values(TENANTS);
 }
 
-/** Cliente dono de um domínio (sem porta, sem diferenciar maiúsculas). */
-export function getTenantByHost(host: string | null | undefined): Tenant | undefined {
+/**
+ * Cliente dono de um domínio (sem porta, sem diferenciar maiúsculas).
+ * 1) Domínio próprio do cliente, listado em `domains`.
+ * 2) Subdomínio do nosso domínio: vix.cotacaopv.com.br -> "vix"
+ *    (COTACAO_BASE_DOMAIN=cotacaopv.com.br).
+ */
+export function getTenantByHost(host: string | null | undefined, baseDomain = process.env.COTACAO_BASE_DOMAIN): Tenant | undefined {
   if (!host) return undefined;
   const h = host.split(",")[0].trim().toLowerCase().replace(/:\d+$/, "");
-  return Object.values(TENANTS).find((t) => t.domains.some((d) => d.toLowerCase() === h));
+  const own = Object.values(TENANTS).find((t) => t.domains.some((d) => d.toLowerCase() === h));
+  if (own) return own;
+  const base = baseDomain?.trim().toLowerCase().replace(/^\./, "");
+  if (base && h.endsWith(`.${base}`)) {
+    const sub = h.slice(0, -(base.length + 1));
+    if (!sub.includes(".")) return TENANTS[sub];
+  }
+  return undefined;
 }

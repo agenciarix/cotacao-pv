@@ -8,6 +8,15 @@ describe("getTenantByHost", () => {
     expect(getTenantByHost("mutuasuldeminas.com.br")?.slug).toBe("sulminas");
     expect(getTenantByHost("localhost:3000")).toBeUndefined();
   });
+  it("subdomínio do nosso domínio: vix.cotacaopv.com.br", () => {
+    const base = "cotacaopv.com.br";
+    expect(getTenantByHost("vix.cotacaopv.com.br", base)?.slug).toBe("vix");
+    expect(getTenantByHost("VIX.CotacaoPV.com.br:443", base)?.slug).toBe("vix");
+    expect(getTenantByHost("naoexiste.cotacaopv.com.br", base)).toBeUndefined();
+    expect(getTenantByHost("a.vix.cotacaopv.com.br", base)).toBeUndefined();
+    expect(getTenantByHost("cotacaopv.com.br", base)).toBeUndefined();
+    expect(getTenantByHost("vix.outrodominio.com.br", base)).toBeUndefined();
+  });
 });
 
 describe("routeForTenantHost", () => {
