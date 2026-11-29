@@ -39,6 +39,17 @@ export interface PlateLookupResult {
   year?: number;
   fipeCode?: string;
   fipeValueCents?: number;
+  /** Modelos FIPE possíveis para a placa (o serviço pode devolver mais de um). */
+  candidates?: PlateCandidate[];
+  /** Ids do catálogo do CRM, quando a placa foi casada com ele. */
+  refs?: Record<string, string>;
+}
+
+export interface PlateCandidate {
+  fipeCode: string;
+  model: string;
+  fipeValueCents?: number;
+  score?: number;
 }
 
 /**

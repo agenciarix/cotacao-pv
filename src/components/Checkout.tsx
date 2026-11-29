@@ -154,19 +154,27 @@ export function Checkout({ tenant, apiBase, plateLookup = true, coupons = true, 
   }
 
   async function lookupPlate() {
-    const data = await call<{ found: boolean; plate: string; type?: VehicleType; brand?: string; model?: string; year?: number; fipeCode?: string; fipeValueCents?: number }>(
+    const data = await call<{ found: boolean; unavailable?: boolean; plate: string; type?: VehicleType; brand?: string; model?: string; year?: number; fipeCode?: string; fipeValueCents?: number; refs?: Record<string, string> }>(
       `${api}/vehicles/lookup`,
-      { method: "POST", body: JSON.stringify({ plate }) },
+      { method: "POST", body: JSON.stringify({ plate, type }) },
     );
     if (!data) return;
-    if (!data.found || !data.fipeValueCents) {
-      setError("Não encontramos essa placa. Escolha marca, modelo e ano abaixo.");
+    // No modo Power o servidor só devolve valor FIPE quando casou a placa com o catálogo do Power (refs).
+    const usable = data.found && Boolean(data.fipeValueCents);
+    if (!usable) {
+      setError(
+        data.unavailable
+          ? "A consulta de placa está fora do ar. Escolha o veículo abaixo."
+          : data.found
+            ? `Achamos ${data.brand ?? ""} ${data.model ?? ""} ${data.year ?? ""}. Confirme marca, ano e modelo abaixo.`.replace(/\s+/g, " ")
+            : "Não encontramos essa placa. Escolha o veículo abaixo.",
+      );
       await startManual();
       return;
     }
     if (data.type && data.type !== type && vehicleTypes.includes(data.type)) setType(data.type);
     setManual(false);
-    setVehicle({ plate: data.plate, brand: data.brand!, model: data.model!, year: data.year!, fipeCode: data.fipeCode, fipeValueCents: data.fipeValueCents });
+    setVehicle({ plate: data.plate, brand: data.brand!, model: data.model!, year: data.year!, fipeCode: data.fipeCode, fipeValueCents: data.fipeValueCents, refs: data.refs });
   }
 
   async function pickBrand(code: string) {

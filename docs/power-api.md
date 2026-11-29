@@ -60,3 +60,9 @@ O token fica como segredo de rede do ambiente (host `api.powercrm.com.br`, heade
 NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt POWER_TOKEN_VIX=injetado-pelo-proxy npm run dev
 ```
 (o valor de `POWER_TOKEN_VIX` é só um marcador; o proxy substitui o header). Em produção, `POWER_TOKEN_VIX` recebe o token real.
+
+## Consulta de placa (API PLACAS)
+- `GET https://wdapi2.com.br/v3/basico-fipe/{placa}` com `Authorization: Bearer <token>` (R$ 0,03 + R$ 0,05; erros não cobram).
+- `fipe.dados` é uma lista de modelos FIPE com `score`; usamos em ordem de score.
+- Casamento com o Power (`src/lib/power/plate.ts`): marca pelo nome FIPE, ano pelo ano modelo (ou Zero KM, id 32000), modelo pelo código FIPE (`back` em `cmby`).
+- Se não casar, o checkout mostra o que achou e pede para a pessoa escolher na lista.
