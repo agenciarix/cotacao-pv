@@ -53,7 +53,7 @@ export const memoryBackend: StoreBackend = {
 };
 
 function backend(): Promise<StoreBackend> {
-  const url = typeof process !== "undefined" ? process.env?.DATABASE_URL : undefined;
+  const url = typeof process !== "undefined" ? (process.env?.DATABASE_URL ?? process.env?.POSTGRES_URL) : undefined;
   if (!url) return Promise.resolve(memoryBackend);
   // Se a conexão falhar, a próxima chamada tenta de novo.
   return (g.__cotacaoBackend ??= import("./store-pg")
