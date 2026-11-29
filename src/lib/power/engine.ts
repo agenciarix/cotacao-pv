@@ -122,8 +122,10 @@ export async function powerQuoteVehicle(
         planId: String(p.planId),
         planName: p.name,
         monthlyCents: Math.round(p.price * 100),
-        enrollmentFeeCents: enrollment,
+        enrollmentFeeCents: p.accessPrice != null ? Math.round(p.accessPrice * 100) : enrollment,
         discountPercent: 0,
+        participationCents: !p.hideFranchise && p.franchisePrice ? Math.round(p.franchisePrice * 100) : undefined,
+        trackerFeeCents: p.trackerIncluded && p.trackerPrice ? Math.round(p.trackerPrice * 100) : undefined,
         externalId: String(p.tablePricePlanId),
         coverages: [...itemNames(p.coverages), ...itemNames(p.assistances), ...itemNames(p.benefits)],
       }));

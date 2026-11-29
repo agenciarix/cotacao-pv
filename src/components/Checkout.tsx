@@ -9,7 +9,7 @@ type PublicLead = {
   step: string;
   name: string;
   vehicle?: Vehicle;
-  quoteOptions?: { planId: string; planName: string; monthlyCents: number; enrollmentFeeCents: number; discountPercent: number; coverages?: string[] }[];
+  quoteOptions?: { planId: string; planName: string; monthlyCents: number; enrollmentFeeCents: number; discountPercent: number; coverages?: string[]; participationCents?: number; trackerFeeCents?: number }[];
   chosenPlanId?: string;
   crmQuoteId?: string;
 };
@@ -348,7 +348,8 @@ export function Checkout({ tenant, apiBase, plateLookup = true, coupons = true, 
                   {plan?.highlight && <span className="tag">Mais escolhido</span>}
                   <div><strong>{o.planName}</strong></div>
                   <div className="price">{formatBRL(o.monthlyCents)}<small style={{ fontSize: ".9rem", fontWeight: 400 }}>/mês</small></div>
-                  <div className="note">{o.enrollmentFeeCents ? `Adesão única de ${formatBRL(o.enrollmentFeeCents)}` : "Sem taxa de adesão"}{o.discountPercent ? ` · ${o.discountPercent}% de desconto aplicado` : ""}</div>
+                  <div className="note">{o.enrollmentFeeCents ? `Adesão única de ${formatBRL(o.enrollmentFeeCents)}` : "Sem taxa de adesão"}{o.trackerFeeCents ? ` · Rastreador ${formatBRL(o.trackerFeeCents)}` : ""}{o.discountPercent ? ` · ${o.discountPercent}% de desconto aplicado` : ""}</div>
+                  {o.participationCents ? <div className="note">Participação por evento: {formatBRL(o.participationCents)}</div> : null}
                   {(o.coverages?.length ? o.coverages : plan?.coverages ?? []).length > 0 && (
                     <ul>{(o.coverages?.length ? o.coverages : plan?.coverages ?? []).map((c) => <li key={c}>{c}</li>)}</ul>
                   )}

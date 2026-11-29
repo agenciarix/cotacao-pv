@@ -47,7 +47,11 @@ Todos devolvem `[{ id, text }]`. A ordem é marca, depois **ano**, depois modelo
 - `bmy` começa com **"Zero KM" (id 32000)** antes dos anos; o catálogo trata como ano corrente.
 - `cmby` devolve em cada modelo `back` = código FIPE e `value` = valor FIPE em reais; o catálogo repassa como `fipeCode` e `fipeValueCents`.
 - Nomes de marca do Power não são os da FIPE (ex.: "VW - VolksWagen").
-- Ainda **não** testado: `quotation/add`, `update`, `plansQuotation` (criam registro real no Power; só com ok do cliente).
+- Cotação de teste "TESTE COTACAO PV" (código `DalmnGNq`, Fiat Argo 1.0 Zero KM, Vitória/ES), criada com ok do Genidar:
+  - `add` + `update` (mdl, mdlYr, city) → `plansQuotation` devolveu BASIC R$ 284,90, PLUS R$ 299,90, MASTER R$ 339,90.
+  - **Confirmado:** `price` = mensalidade; `accessPrice` (por plano) = adesão (R$ 150); `tablePricePlanId` é o id aceito em `tppId` (após o update, `isSelected` = true no PLUS e `monthlyPrice` = 299,90).
+  - Novos campos usados: `franchisePrice` = participação por evento (R$ 5.433,72 ≈ 6% da FIPE), `hideFranchise`, `trackerIncluded` + `trackerPrice` (R$ 120). Também vêm `optionals` (6 opcionais), ainda não exibidos.
+  - Etapa "dados" (CPF/endereço) não foi testada para não gravar dados fictícios.
 
 ### Token no ambiente de nuvem do Claude
 O token fica como segredo de rede do ambiente (host `api.powercrm.com.br`, header `Authorization`), e o proxy injeta o header. Para rodar o app nesse ambiente:

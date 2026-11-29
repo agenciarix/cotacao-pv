@@ -140,6 +140,10 @@ export interface QuoteOption {
   externalId?: string;
   /** Coberturas e assistências vindas do CRM. */
   coverages?: string[];
+  /** Participação (franquia) por evento. */
+  participationCents?: number;
+  /** Taxa do rastreador, quando o plano exige. */
+  trackerFeeCents?: number;
 }
 
 export interface Lead {

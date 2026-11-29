@@ -24,6 +24,12 @@ export interface PowerPlan {
   tablePricePlanId: number;
   price: number;
   accessPrice?: number;
+  /** Rastreador: incluso no plano e valor de instalação. */
+  trackerIncluded?: boolean;
+  trackerPrice?: number;
+  /** Participação (franquia) em reais, por evento. */
+  franchisePrice?: number;
+  hideFranchise?: boolean;
   active?: boolean;
   isSelected?: boolean;
   coverages?: PowerPlanItem[];
