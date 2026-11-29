@@ -41,8 +41,8 @@ export async function powerCityId(client: PowerClient, city: string, uf: string)
   return cities.find((c) => normalize(c.text) === name)?.id ?? null;
 }
 
-function log(tenant: Tenant, lead: Lead, action: "create" | "update", payload: unknown, result: string) {
-  logCrm({ at: new Date().toISOString(), tenant: tenant.slug, leadId: lead.id, action, payload, result });
+async function log(tenant: Tenant, lead: Lead, action: "create" | "update", payload: unknown, result: string) {
+  await logCrm({ at: new Date().toISOString(), tenant: tenant.slug, leadId: lead.id, action, payload, result });
 }
 
 function errorMessage(err: unknown) {
@@ -63,17 +63,17 @@ export async function ensurePowerQuotation(tenant: Tenant, lead: Lead, client: P
   };
   try {
     const code = await client.createQuotation(payload);
-    log(tenant, lead, "create", payload, code);
-    return updateLead(lead, { crmQuoteId: code, crmSyncError: undefined });
+    await log(tenant, lead, "create", payload, code);
+    return await updateLead(lead, { crmQuoteId: code, crmSyncError: undefined });
   } catch (err) {
     console.error(`[power] ${tenant.slug} criar cotação: ${errorMessage(err)}`);
-    return updateLead(lead, { crmSyncError: errorMessage(err) });
+    return await updateLead(lead, { crmSyncError: errorMessage(err) });
   }
 }
 
 async function update(tenant: Tenant, lead: Lead, client: PowerClient, data: Record<string, unknown>) {
   await client.updateQuotation(lead.crmQuoteId!, data);
-  log(tenant, lead, "update", { code: lead.crmQuoteId, ...data }, lead.crmQuoteId!);
+  await log(tenant, lead, "update", { code: lead.crmQuoteId, ...data }, lead.crmQuoteId!);
 }
 
 export type PowerStep = { ok: true; lead: Lead } | { ok: false; status: number; error: string };
@@ -134,7 +134,7 @@ export async function powerQuoteVehicle(
     }
     return {
       ok: true,
-      lead: updateLead(lead, {
+      lead: await updateLead(lead, {
         step: "cotacao",
         vehicle: input.vehicle,
         city: input.city,
@@ -146,7 +146,7 @@ export async function powerQuoteVehicle(
     };
   } catch (err) {
     console.error(`[power] ${tenant.slug} cotação ${lead.crmQuoteId}: ${errorMessage(err)}`);
-    updateLead(lead, { crmSyncError: errorMessage(err) });
+    await updateLead(lead, { crmSyncError: errorMessage(err) });
     if (err instanceof PowerApiError && err.status === 412) return { ok: false, status: 422, error: errorMessage(err).replace(/^Power API 412: /, "") };
     return UNAVAILABLE;
   }
@@ -158,11 +158,11 @@ export async function powerChoosePlan(tenant: Tenant, lead: Lead, client: PowerC
   if (!option || !lead.crmQuoteId) return { ok: false, status: 409, error: "Refaça a cotação do veículo." };
   try {
     await update(tenant, lead, client, { tppId: Number(option.externalId) });
-    return { ok: true, lead: updateLead(lead, { step: "dados", chosenPlanId: planId }) };
+    return { ok: true, lead: await updateLead(lead, { step: "dados", chosenPlanId: planId }) };
   } catch (err) {
     console.error(`[power] ${tenant.slug} plano ${lead.crmQuoteId}: ${errorMessage(err)}`);
     // O cliente segue; o consultor vê o plano na observação se a gravação falhou.
-    return { ok: true, lead: updateLead(lead, { step: "dados", chosenPlanId: planId, crmSyncError: errorMessage(err) }) };
+    return { ok: true, lead: await updateLead(lead, { step: "dados", chosenPlanId: planId, crmSyncError: errorMessage(err) }) };
   }
 }
 
@@ -173,7 +173,7 @@ export async function powerSaveData(
   client: PowerClient,
   data: { email: string; cpf: string; address: Address },
 ): Promise<PowerStep> {
-  const next = updateLead(lead, { step: "concluido", email: data.email, cpf: data.cpf, address: data.address });
+  const next = await updateLead(lead, { step: "concluido", email: data.email, cpf: data.cpf, address: data.address });
   if (!lead.crmQuoteId) return { ok: true, lead: next };
   try {
     const cityId = await powerCityId(client, data.address.city, data.address.state);
@@ -188,9 +188,9 @@ export async function powerSaveData(
       addressNeighborhood: data.address.neighborhood,
       ...(cityId !== null ? { city: cityId } : {}),
     });
-    return { ok: true, lead: updateLead(next, { crmSyncError: undefined }) };
+    return { ok: true, lead: await updateLead(next, { crmSyncError: undefined }) };
   } catch (err) {
     console.error(`[power] ${tenant.slug} dados ${lead.crmQuoteId}: ${errorMessage(err)}`);
-    return { ok: true, lead: updateLead(next, { crmSyncError: errorMessage(err) }) };
+    return { ok: true, lead: await updateLead(next, { crmSyncError: errorMessage(err) }) };
   }
 }

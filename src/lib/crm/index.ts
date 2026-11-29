@@ -17,10 +17,10 @@ export async function syncLead(tenant: Tenant, lead: Lead, crm: CrmConnector = g
     const result = lead.crmQuoteId
       ? await crm.updateQuote(tenant, lead as Lead & { crmQuoteId: string })
       : await crm.createQuote(tenant, lead);
-    return updateLead(lead, { crmQuoteId: result.crmQuoteId, crmSyncError: undefined });
+    return await updateLead(lead, { crmQuoteId: result.crmQuoteId, crmSyncError: undefined });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.error(`[crm] ${tenant.slug} lead ${lead.id}: ${message}`);
-    return updateLead(lead, { crmSyncError: message });
+    return await updateLead(lead, { crmSyncError: message });
   }
 }

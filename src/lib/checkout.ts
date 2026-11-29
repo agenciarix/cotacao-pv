@@ -73,13 +73,13 @@ function powerOf(tenant: Tenant, deps: CheckoutDeps): PowerClient {
 export async function startCheckout(tenant: Tenant, input: unknown, deps: CheckoutDeps = {}): Promise<StepResult> {
   const parsed = contactSchema.safeParse(input);
   if (!parsed.success) return { ok: false, status: 400, error: parsed.error.issues[0].message };
-  const lead = createLead({ tenant: tenant.slug, name: parsed.data.name, phone: onlyDigits(parsed.data.phone) });
+  const lead = await createLead({ tenant: tenant.slug, name: parsed.data.name, phone: onlyDigits(parsed.data.phone) });
   if (tenant.crm.mode === "power") {
     try {
       return { ok: true, lead: await ensurePowerQuotation(tenant, lead, powerOf(tenant, deps)) };
     } catch (err) {
       // Sem token configurado etc.: o lead fica guardado e a criação é tentada de novo na etapa seguinte.
-      return { ok: true, lead: updateLead(lead, { crmSyncError: err instanceof Error ? err.message : String(err) }) };
+      return { ok: true, lead: await updateLead(lead, { crmSyncError: err instanceof Error ? err.message : String(err) }) };
     }
   }
   return { ok: true, lead: await syncLead(tenant, lead, deps.crm) };
@@ -107,7 +107,7 @@ export async function advanceCheckout(tenant: Tenant, lead: Lead, input: unknown
         coupon: data.coupon,
       });
       if (!quote.ok) return { ok: false, status: 422, error: quote.reason };
-      next = updateLead(lead, {
+      next = await updateLead(lead, {
         step: "cotacao",
         vehicle,
         city: data.city,
@@ -122,7 +122,7 @@ export async function advanceCheckout(tenant: Tenant, lead: Lead, input: unknown
       if (!lead.quoteOptions?.some((o) => o.planId === data.planId)) {
         return { ok: false, status: 409, error: "Refaça a cotação do veículo." };
       }
-      next = updateLead(lead, { step: "dados", chosenPlanId: data.planId });
+      next = await updateLead(lead, { step: "dados", chosenPlanId: data.planId });
       break;
     }
     case "dados": {
@@ -130,7 +130,7 @@ export async function advanceCheckout(tenant: Tenant, lead: Lead, input: unknown
       const addr = data.address;
       const city = checkCity(tenant.acceptance, addr.city, addr.state);
       if (!city.accepted) return { ok: false, status: 422, error: city.reason };
-      next = updateLead(lead, {
+      next = await updateLead(lead, {
         step: "concluido",
         email: data.email,
         cpf: onlyDigits(data.cpf),

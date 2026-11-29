@@ -36,7 +36,7 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     }
     const lm = path.match(/^leads\/(.+)$/);
     if (lm && init?.method === "PATCH") {
-      const lead = getLead(tenant.slug, lm[1]);
+      const lead = await getLead(tenant.slug, lm[1]);
       if (!lead) return reply({ error: "Cotação não encontrada." }, 404);
       const r = await advanceCheckout(tenant, lead, body);
       return r.ok ? reply(publicLead(r.lead)) : reply({ error: r.error }, r.status);
@@ -65,9 +65,9 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
 };
 
 function CrmLog({ tenant }: { tenant: string }) {
-  const [log, setLog] = useState<CrmLogEntry[]>(() => listCrmLog(tenant));
+  const [log, setLog] = useState<CrmLogEntry[]>([]);
   useEffect(() => {
-    const l = () => setLog(listCrmLog(tenant));
+    const l = () => void listCrmLog(tenant).then(setLog);
     listeners.add(l);
     l();
     return () => void listeners.delete(l);

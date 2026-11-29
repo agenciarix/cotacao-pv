@@ -40,7 +40,7 @@ describe("fluxo do checkout", () => {
     expect(d.lead.step).toBe("concluido");
     expect(d.lead.cpf).toBe("52998224725");
 
-    const log = listCrmLog("demo");
+    const log = await listCrmLog("demo");
     expect(log.map((e) => e.action)).toEqual(["update", "update", "update", "create"]);
     const last = log[0].payload as Record<string, unknown>;
     expect(last).toMatchObject({

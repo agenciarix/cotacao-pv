@@ -9,7 +9,7 @@ import type { CrmConnector } from "./types";
 export const powerMock: CrmConnector = {
   async createQuote(tenant, lead) {
     const crmQuoteId = `SIM-${lead.id.slice(0, 8).toUpperCase()}`;
-    logCrm({
+    await logCrm({
       at: new Date().toISOString(),
       tenant: tenant.slug,
       leadId: lead.id,
@@ -20,7 +20,7 @@ export const powerMock: CrmConnector = {
     return { crmQuoteId };
   },
   async updateQuote(tenant, lead) {
-    logCrm({
+    await logCrm({
       at: new Date().toISOString(),
       tenant: tenant.slug,
       leadId: lead.id,

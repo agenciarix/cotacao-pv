@@ -21,8 +21,8 @@ export default async function PainelPage({ params, searchParams }: Props) {
   const { chave } = await searchParams;
   if ((key && chave !== key) || (!key && process.env.NODE_ENV === "production")) notFound();
 
-  const leads = listLeads(tenant.slug);
-  const log = listCrmLog(tenant.slug).slice(0, 50);
+  const leads = await listLeads(tenant.slug);
+  const log = (await listCrmLog(tenant.slug, 50));
   const mode = process.env.CRM_MODE === "power" ? "Power API" : "simulado";
 
   return (
