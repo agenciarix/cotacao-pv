@@ -14,6 +14,8 @@ const result = await build({
   alias: { "@": path.join(root, "src") },
   define: { "process.env.NODE_ENV": '"production"', "process.env": "{}" },
   target: "es2020",
+  // A demo roda no navegador e usa só a memória: o Postgres fica de fora.
+  external: ["postgres"],
 });
 const js = result.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
 const css = readFileSync(path.join(root, "src/app/globals.css"), "utf8");
