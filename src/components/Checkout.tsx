@@ -245,20 +245,20 @@ export function Checkout({ tenant, apiBase, plateLookup = true, coupons = true, 
 
   return (
     <div className="card">
-      <div className="steps" aria-hidden>
-        {[0, 1, 2, 3].map((i) => <span key={i} className={i <= stepIndex ? "on" : ""} />)}
+      <div className="steps-l" aria-hidden>
+        {["Veículo", "Planos", "Dados", "Pronto"].map((label, i) => <div key={label} className={i <= stepIndex ? "on" : ""}>{label}</div>)}
       </div>
 
       {!lead && (
         <form onSubmit={submitContact}>
-          <h1>Vamos começar</h1>
-          <p className="sub">Só seu nome e telefone para ver o valor da proteção.</p>
+          <h1>Faça sua cotação grátis</h1>
+          <p className="sub">Comece com seu nome e WhatsApp. Leva menos de 1 minuto.</p>
           <label htmlFor="name">Nome</label>
           <input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Seu nome" autoComplete="name" required />
           <label htmlFor="phone">Telefone / WhatsApp</label>
           <input id="phone" value={phone} onChange={(e) => setPhone(maskPhone(e.target.value))} placeholder="(00) 00000-0000" inputMode="tel" autoComplete="tel" required />
-          <button className="btn" disabled={busy}>{busy ? "Enviando..." : "Cotar agora"}</button>
-          <p className="note">Seus dados ficam seguros e não enviamos spam.</p>
+          <button className="btn" disabled={busy}>{busy ? "Enviando..." : "Ver meu preço agora"}</button>
+          <p className="note">🔒 Seus dados ficam seguros. Não enviamos spam.</p>
         </form>
       )}
 

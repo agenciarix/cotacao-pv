@@ -13,12 +13,24 @@ export interface Branding {
   name: string;
   /** Cor principal em hexadecimal, usada em botões e destaques. */
   primaryColor: string;
+  /** Cor dos botões de ação (ex.: "Cotar agora"). Padrão: a cor principal. */
+  accentColor?: string;
+  /** Logo para fundo claro. */
   logoUrl?: string;
+  /** Logo para fundo escuro (versão branca). Usada no topo e no rodapé. */
+  logoLightUrl?: string;
   faviconUrl?: string;
   /** Somente dígitos com DDI, ex.: 5531999999999 */
   whatsapp: string;
   legalName?: string;
   cnpj?: string;
+  /** Telefone da assistência 24h, como deve aparecer (ex.: "0800 000 0000"). */
+  assistancePhone?: string;
+  /** Textos da página de cotação. Ficam com um padrão quando vazios. */
+  headline?: string;
+  subheadline?: string;
+  /** Benefícios que a associação oferece, mostrados no topo e na seção de benefícios. */
+  benefits?: { title: string; text?: string }[];
 }
 
 export interface AcceptanceRules {

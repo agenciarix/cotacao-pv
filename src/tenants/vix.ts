@@ -10,10 +10,22 @@ export const vix: Tenant = {
   domains: [],
   branding: {
     name: "VIX Benefícios",
-    primaryColor: "#2563eb",
+    // Cores e logos do site da VIX (vixprotecaoveicular.com.br).
+    primaryColor: "#102848",
+    accentColor: "#fe371d",
+    logoLightUrl: "https://vixprotecaoveicular.com.br/wp-content/uploads/2026/10/logo-negativa.webp",
+    logoUrl: "https://vixprotecaoveicular.com.br/wp-content/uploads/2026/10/logo.webp",
     whatsapp: "5527998771312",
     legalName: "VIX Benefícios e Socorro Mútuo",
     cnpj: "57.920.731/0001-72",
+    assistancePhone: "0800 666 0606",
+    headline: "Proteção veicular para acompanhar o seu caminho",
+    subheadline: "Veja o preço da proteção do seu veículo em menos de 1 minuto, sem compromisso.",
+    benefits: [
+      { title: "Roubo e furto", text: "Proteção para o seu veículo contra roubo e furto." },
+      { title: "Colisão", text: "Amparo em caso de batida, conforme o plano escolhido." },
+      { title: "Assistência 24 horas", text: "Atendimento a qualquer hora para pedir assistência." },
+    ],
   },
   acceptance: {
     vehicleTypes: ["carro", "moto", "caminhao"],
