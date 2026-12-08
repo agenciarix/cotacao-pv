@@ -79,6 +79,22 @@ export interface PricingTable {
 
 export type CrmProvider = "powercrm";
 
+/** Canal de aquisição do lead. */
+export type Channel = "meta" | "google" | "outros";
+
+/** Parâmetros do link de onde a pessoa chegou. */
+export interface Attribution {
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
+  utm_content?: string;
+  utm_term?: string;
+  /** Id do clique em anúncio do Meta (o Meta acrescenta sozinho ao link). */
+  fbclid?: string;
+  /** Id do clique em anúncio do Google. */
+  gclid?: string;
+}
+
 export interface CrmConfig {
   provider: CrmProvider;
   /**
@@ -92,7 +108,14 @@ export interface CrmConfig {
   power?: {
     /** Id da cooperativa (Minha empresa > Cooperativas). */
     coop?: number;
+    /** Origem padrão do lead (Minha empresa > Personalização > Origens). */
     origemId?: number;
+    /**
+     * Origem por canal, decidida pelas UTMs e ids de clique do link (ver lib/attribution).
+     * Ex.: { meta: 123 } — só quem veio de anúncio do Meta entra com a origem 123;
+     * os demais usam `origemId` ou a origem padrão do Power.
+     */
+    origemByChannel?: Partial<Record<Channel, number>>;
     leadSource?: number;
     /** Código do consultor que recebe as cotações. */
     slsmnId?: string;
@@ -177,4 +200,6 @@ export interface Lead {
   chosenPlanId?: string;
   crmQuoteId?: string;
   crmSyncError?: string;
+  /** De onde a pessoa veio (UTMs e ids de clique). */
+  attribution?: Attribution;
 }

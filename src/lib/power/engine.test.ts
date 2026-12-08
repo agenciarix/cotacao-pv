@@ -51,6 +51,19 @@ const vehicleStep = {
 beforeEach(() => resetStore());
 
 describe("checkout no modo Power", () => {
+  it("manda a origem Meta Ads só para quem veio de anúncio do Meta", async () => {
+    const meta = fakePower();
+    const a = await startCheckout(vix, { name: "Ana Lima", phone: "27988887777", attribution: { utm_source: "meta", utm_campaign: "vix-cotacao" } }, { power: meta.client });
+    if (!a.ok) throw new Error(a.error);
+    expect(meta.calls[0].body).toMatchObject({ origemId: 26323, coop: 11778 });
+    expect(a.lead.attribution).toEqual({ utm_source: "meta", utm_campaign: "vix-cotacao" });
+
+    const organico = fakePower();
+    const b = await startCheckout(vix, { name: "Bruno Reis", phone: "27988887777" }, { power: organico.client });
+    if (!b.ok) throw new Error(b.error);
+    expect(organico.calls[0].body).not.toHaveProperty("origemId");
+  });
+
   it("cria a cotação, usa os preços do Power, grava plano e dados", async () => {
     const { client, calls } = fakePower();
     const start = await startCheckout(vix, { name: "Maria Souza", phone: "(27) 98888-7777" }, { power: client });

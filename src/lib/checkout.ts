@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { checkCity, checkVehicle } from "./acceptance";
+import { parseAttribution } from "./attribution";
 import { syncLead } from "./crm";
 import type { CrmConnector } from "./crm/types";
 import { powerClientFor, type PowerClient } from "./power/client";
@@ -73,7 +74,13 @@ function powerOf(tenant: Tenant, deps: CheckoutDeps): PowerClient {
 export async function startCheckout(tenant: Tenant, input: unknown, deps: CheckoutDeps = {}): Promise<StepResult> {
   const parsed = contactSchema.safeParse(input);
   if (!parsed.success) return { ok: false, status: 400, error: parsed.error.issues[0].message };
-  const lead = await createLead({ tenant: tenant.slug, name: parsed.data.name, phone: onlyDigits(parsed.data.phone) });
+  const attribution = parseAttribution((input as { attribution?: unknown } | null)?.attribution);
+  const lead = await createLead({
+    tenant: tenant.slug,
+    name: parsed.data.name,
+    phone: onlyDigits(parsed.data.phone),
+    ...(attribution ? { attribution } : {}),
+  });
   if (tenant.crm.mode === "power") {
     try {
       return { ok: true, lead: await ensurePowerQuotation(tenant, lead, powerOf(tenant, deps)) };
