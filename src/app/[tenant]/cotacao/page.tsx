@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { Checkout } from "@/components/Checkout";
+import { MetaPixel } from "@/components/MetaPixel";
 import { getTenant } from "@/tenants";
 import { plateLookupEnabled } from "@/lib/vehicles";
 import { whatsappLink } from "@/lib/format";
@@ -173,6 +174,8 @@ export default async function CotacaoPage({ params }: Props) {
           </p>
         </div>
       </footer>
+
+      <MetaPixel pixelId={tenant.metaPixelId} />
 
       <a className="lp-wa-float" href={wa} target="_blank" rel="noreferrer" aria-label="Falar no WhatsApp">
         <WhatsIcon />
