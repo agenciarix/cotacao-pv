@@ -64,7 +64,7 @@ function backend(): Promise<StoreBackend> {
     }));
 }
 
-export async function createLead(data: Pick<Lead, "tenant" | "name" | "phone">): Promise<Lead> {
+export async function createLead(data: Pick<Lead, "tenant" | "name" | "phone" | "attribution">): Promise<Lead> {
   const now = new Date().toISOString();
   const lead: Lead = { id: globalThis.crypto.randomUUID(), createdAt: now, updatedAt: now, step: "contato", ...data };
   await (await backend()).saveLead(lead);

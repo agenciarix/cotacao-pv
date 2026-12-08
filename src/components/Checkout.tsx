@@ -42,6 +42,20 @@ function maskCep(v: string) {
   return d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d;
 }
 
+const ATTRIBUTION_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid", "gclid"];
+
+/** UTMs e ids de clique do link por onde a pessoa chegou. */
+function linkAttribution(): Record<string, string> | undefined {
+  if (typeof window === "undefined") return undefined;
+  const q = new URLSearchParams(window.location.search);
+  const out: Record<string, string> = {};
+  for (const k of ATTRIBUTION_KEYS) {
+    const v = q.get(k);
+    if (v) out[k] = v;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
 /** Mensalidade do plano escolhido, para o valor dos eventos do Pixel. */
 function planValue(lead: PublicLead, planId: string | null | undefined): Record<string, unknown> {
   const o = lead.quoteOptions?.find((q) => q.planId === planId);
@@ -119,7 +133,7 @@ export function Checkout({ tenant, apiBase, plateLookup = true, coupons = true, 
 
   async function submitContact(e: React.FormEvent) {
     e.preventDefault();
-    const data = await call<PublicLead>(`${api}/leads`, { method: "POST", body: JSON.stringify({ name, phone }) });
+    const data = await call<PublicLead>(`${api}/leads`, { method: "POST", body: JSON.stringify({ name, phone, attribution: linkAttribution() }) });
     if (data) {
       setLead(data);
       trackPixel("Lead", data.id);

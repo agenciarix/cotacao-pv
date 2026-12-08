@@ -1,3 +1,4 @@
+import { powerOrigemFor } from "../attribution";
 import { normalize, onlyDigits } from "../format";
 import { updateLead, logCrm } from "../store";
 import type { Address, Lead, QuoteOption, Tenant } from "../types";
@@ -53,11 +54,12 @@ function errorMessage(err: unknown) {
 export async function ensurePowerQuotation(tenant: Tenant, lead: Lead, client: PowerClient): Promise<Lead> {
   if (lead.crmQuoteId) return lead;
   const p = tenant.crm.power ?? {};
+  const origemId = powerOrigemFor(tenant, lead.attribution);
   const payload: Record<string, unknown> = {
     name: lead.name,
     phone: onlyDigits(lead.phone),
     ...(p.coop ? { coop: p.coop } : {}),
-    ...(p.origemId ? { origemId: p.origemId } : {}),
+    ...(origemId ? { origemId } : {}),
     ...(p.leadSource ? { leadSource: p.leadSource } : {}),
     ...(p.slsmnId ? { slsmnId: p.slsmnId } : {}),
   };

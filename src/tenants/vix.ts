@@ -42,8 +42,10 @@ export const vix: Tenant = {
     provider: "powercrm",
     mode: "power",
     tokenEnv: "POWER_TOKEN_VIX",
-    // origemId 26323 = "Meta Ads – Cotação online" (Minha empresa > Personalização > Origens).
-    power: { coop: 11778, origemId: 26323 },
+    // Só quem vem de anúncio do Meta (utm_source=meta/facebook/instagram ou fbclid) entra com a
+    // origem 26323 "Meta Ads – Cotação online" (Minha empresa > Personalização > Origens).
+    // Os demais ficam com a origem padrão do Power.
+    power: { coop: 11778, origemByChannel: { meta: 26323 } },
   },
   // Conjunto de dados "Vix Proteçao Veicular (mensagens)" da conta de anúncios 1844479369419572.
   metaPixelId: "1944578693112024",
