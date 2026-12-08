@@ -44,4 +44,6 @@ export const vix: Tenant = {
     tokenEnv: "POWER_TOKEN_VIX",
     power: { coop: 11778 },
   },
+  // Conjunto de dados "Vix Proteçao Veicular (mensagens)" da conta de anúncios 1844479369419572.
+  metaPixelId: "1944578693112024",
 };

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { formatBRL, onlyDigits, whatsappLink } from "@/lib/format";
+import { trackPixel } from "@/lib/pixel";
 import { VEHICLE_TYPE_LABEL, type Branding, type Plan, type UsageType, type Vehicle, type VehicleType } from "@/lib/types";
 
 type PublicLead = {
@@ -39,6 +40,12 @@ function maskCpf(v: string) {
 function maskCep(v: string) {
   const d = onlyDigits(v).slice(0, 8);
   return d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d;
+}
+
+/** Mensalidade do plano escolhido, para o valor dos eventos do Pixel. */
+function planValue(lead: PublicLead, planId: string | null | undefined): Record<string, unknown> {
+  const o = lead.quoteOptions?.find((q) => q.planId === planId);
+  return o ? { value: o.monthlyCents / 100, currency: "BRL", content_name: o.planName } : {};
 }
 
 interface Props {
@@ -115,6 +122,7 @@ export function Checkout({ tenant, apiBase, plateLookup = true, coupons = true, 
     const data = await call<PublicLead>(`${api}/leads`, { method: "POST", body: JSON.stringify({ name, phone }) });
     if (data) {
       setLead(data);
+      trackPixel("Lead", data.id);
       if (!plateLookup) void startManualFor(type);
     }
   }
@@ -206,6 +214,7 @@ export function Checkout({ tenant, apiBase, plateLookup = true, coupons = true, 
     });
     if (data) {
       setLead(data);
+      trackPixel("ViewContent", data.id, { content_category: type, content_name: `${vehicle.brand} ${vehicle.model}` });
       setPlanId(data.quoteOptions?.find((o) => plans.find((p) => p.id === o.planId)?.highlight)?.planId ?? data.quoteOptions?.[0]?.planId ?? null);
       setAddr((a) => ({ ...a, city, state: uf }));
     }
@@ -214,7 +223,10 @@ export function Checkout({ tenant, apiBase, plateLookup = true, coupons = true, 
   async function submitPlan() {
     if (!lead || !planId) return;
     const data = await call<PublicLead>(`${api}/leads/${lead.id}`, { method: "PATCH", body: JSON.stringify({ step: "cotacao", planId }) });
-    if (data) setLead(data);
+    if (data) {
+      setLead(data);
+      trackPixel("InitiateCheckout", data.id, planValue(data, planId));
+    }
   }
 
   async function fillCep(value: string) {
@@ -238,7 +250,10 @@ export function Checkout({ tenant, apiBase, plateLookup = true, coupons = true, 
       method: "PATCH",
       body: JSON.stringify({ step: "dados", email, cpf, address: { ...addr, complement: addr.complement || undefined } }),
     });
-    if (data) setLead(data);
+    if (data) {
+      setLead(data);
+      trackPixel("CompleteRegistration", data.id, planValue(data, data.chosenPlanId ?? planId));
+    }
   }
 
   const chosen = lead?.quoteOptions?.find((o) => o.planId === (lead.chosenPlanId ?? planId));
