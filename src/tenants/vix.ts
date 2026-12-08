@@ -42,7 +42,8 @@ export const vix: Tenant = {
     provider: "powercrm",
     mode: "power",
     tokenEnv: "POWER_TOKEN_VIX",
-    power: { coop: 11778 },
+    // origemId 26323 = "Meta Ads – Cotação online" (Minha empresa > Personalização > Origens).
+    power: { coop: 11778, origemId: 26323 },
   },
   // Conjunto de dados "Vix Proteçao Veicular (mensagens)" da conta de anúncios 1844479369419572.
   metaPixelId: "1944578693112024",
