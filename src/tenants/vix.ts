@@ -15,7 +15,7 @@ export const vix: Tenant = {
     accentColor: "#fe371d",
     logoLightUrl: "https://vixprotecaoveicular.com.br/wp-content/uploads/2026/10/logo-negativa.webp",
     logoUrl: "https://vixprotecaoveicular.com.br/wp-content/uploads/2026/10/logo.webp",
-    whatsapp: "5527998771312",
+    whatsapp: "5527998332998",
     legalName: "VIX Benefícios e Socorro Mútuo",
     cnpj: "57.920.731/0001-72",
     assistancePhone: "0800 666 0606",
