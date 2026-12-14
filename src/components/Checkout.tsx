@@ -74,12 +74,18 @@ interface Props {
   plans: Plan[];
   vehicleTypes: VehicleType[];
   usageTypes: UsageType[];
+  /**
+   * Vistoria online depois da cotação. `pageBase` é onde ficam as páginas
+   * (ex.: "" no subdomínio, "/cotacao" no site do cliente, "/vix" no nosso domínio).
+   */
+  inspection?: { pageBase: string };
 }
 
-export function Checkout({ tenant, apiBase, plateLookup = true, coupons = true, branding, plans, vehicleTypes, usageTypes }: Props) {
+export function Checkout({ tenant, apiBase, plateLookup = true, coupons = true, branding, plans, vehicleTypes, usageTypes, inspection }: Props) {
   const api = apiBase ?? `/api/${tenant}`;
   const [lead, setLead] = useState<PublicLead | null>(null);
   const [busy, setBusy] = useState(false);
+  const [openingInspection, setOpeningInspection] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Etapa 1
@@ -443,12 +449,40 @@ export function Checkout({ tenant, apiBase, plateLookup = true, coupons = true, 
       {lead?.step === "concluido" && (
         <div>
           <h1>Cotação enviada!</h1>
-          <p className="sub">
-            {lead.name.split(" ")[0]}, sua cotação do plano <strong>{chosen?.planName}</strong> por{" "}
-            <strong>{chosen ? formatBRL(chosen.monthlyCents) : ""}/mês</strong> foi registrada. Um consultor vai falar com você para a vistoria e a contratação.
-          </p>
+          {inspection ? (
+            <p className="sub">
+              {lead.name.split(" ")[0]}, sua cotação do plano <strong>{chosen?.planName}</strong> por{" "}
+              <strong>{chosen ? formatBRL(chosen.monthlyCents) : ""}/mês</strong> foi registrada. O próximo passo é a vistoria do veículo, que você faz agora pelo celular.
+            </p>
+          ) : (
+            <p className="sub">
+              {lead.name.split(" ")[0]}, sua cotação do plano <strong>{chosen?.planName}</strong> por{" "}
+              <strong>{chosen ? formatBRL(chosen.monthlyCents) : ""}/mês</strong> foi registrada. Um consultor vai falar com você para a vistoria e a contratação.
+            </p>
+          )}
+          {inspection && (
+            <button
+              className="btn"
+              disabled={openingInspection}
+              onClick={async () => {
+                setError(null);
+                setOpeningInspection(true);
+                try {
+                  const res = await fetch(`${api}/leads/${lead.id}/vistoria`, { method: "POST" });
+                  const data = await res.json();
+                  if (!res.ok) throw new Error(data.error ?? "Não foi possível abrir a vistoria.");
+                  window.location.href = `${inspection.pageBase}/vistoria/${data.key}`;
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : "Não foi possível abrir a vistoria.");
+                  setOpeningInspection(false);
+                }
+              }}
+            >
+              {openingInspection ? "Abrindo..." : "Fazer a vistoria agora"}
+            </button>
+          )}
           <a
-            className="btn"
+            className={inspection ? "btn ghost" : "btn"}
             href={whatsappLink(
               branding.whatsapp,
               `Olá! Acabei de fazer a cotação ${lead.crmQuoteId ?? ""} do plano ${chosen?.planName ?? ""} para meu ${lead.vehicle?.brand ?? ""} ${lead.vehicle?.model ?? ""}. Quero contratar.`,
@@ -456,7 +490,7 @@ export function Checkout({ tenant, apiBase, plateLookup = true, coupons = true, 
             target="_blank"
             rel="noreferrer"
           >
-            Falar no WhatsApp agora
+            {inspection ? "Prefiro falar no WhatsApp" : "Falar no WhatsApp agora"}
           </a>
         </div>
       )}

@@ -180,6 +180,6 @@ async function advancePower(tenant: Tenant, lead: Lead, data: StepInput, deps: C
 
 /** O que o navegador pode ver do lead (sem erros internos de CRM). */
 export function publicLead(lead: Lead) {
-  const { crmSyncError: _err, ...rest } = lead;
+  const { crmSyncError: _err, inspection: _insp, ...rest } = lead;
   return rest;
 }

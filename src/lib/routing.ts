@@ -20,6 +20,8 @@ export function routeForTenantHost(slug: string, pathname: string): HostRoute | 
 
   if (rest === "/" ) return { path: `/${slug}/cotacao`, base };
   if (rest === "/painel") return { path: `/${slug}/painel`, base };
+  // Link da vistoria online: /vistoria/<id da cotação>.<token>
+  if (/^\/vistoria\/[^/]+$/.test(rest)) return { path: `/${slug}${rest}`, base };
   if (rest.startsWith("/api/")) {
     const apiRest = rest.slice("/api/".length);
     // Nunca deixa um domínio acessar a API de outro cliente.

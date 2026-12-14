@@ -66,3 +66,17 @@ NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt POWER_TOKEN_VI
 - `fipe.dados` é uma lista de modelos FIPE com `score`; usamos em ordem de score.
 - Casamento com o Power (`src/lib/power/plate.ts`): marca pelo nome FIPE, ano pelo ano modelo (ou Zero KM, id 32000), modelo pelo código FIPE (`back` em `cmby`).
 - Se não casar, o checkout mostra o que achou e pede para a pessoa escolher na lista.
+
+## Vistoria online (2026-12-14)
+Endpoints da documentação, usados em `src/lib/inspection/service.ts`:
+
+| Passo | Chamada |
+| --- | --- |
+| Abrir a inspeção | `POST /api/quotation/open-inspection` com JSON `{ quotationCode, observation }`. A resposta é `ResponseEntity` (`body`, `statusCode`); a documentação não diz onde vem o id, então procuramos `id`/`inspectionId` em `body`. |
+| Foto da inspeção | `POST /api/quotation/send-photo?inspectionId=` com o arquivo cru (`application/octet-stream`). |
+| Documento | `POST /api/quotation/send-attachment?quotationCode=` com o arquivo cru. |
+| Resumo | `POST /api/quotation/send-observation?quotationCode=&observation=` |
+
+**A confirmar no primeiro envio real (com ok do Genidar):** onde vem o id da inspeção, se o arquivo cru é aceito
+(se o Power recusar com 400/415/422, o código tenta de novo como formulário com o campo `file`) e como as fotos
+aparecem no Power. Até lá a vistoria fica desligada na VIX (`inspection.enabled: false`) e ligada só na demo.

@@ -1,3 +1,4 @@
+import { DEFAULT_INSPECTION } from "@/lib/inspection/defaults";
 import type { Tenant } from "@/lib/types";
 
 /**
@@ -49,4 +50,7 @@ export const vix: Tenant = {
   },
   // Conjunto de dados "Vix Proteçao Veicular (mensagens)" da conta de anúncios 1844479369419572.
   metaPixelId: "1944578693112024",
+  // Vistoria online com o roteiro padrão até a VIX informar a lista de fotos dela.
+  // Desligada até o primeiro envio de teste ao Power confirmar o formato das fotos.
+  inspection: { ...DEFAULT_INSPECTION, enabled: false },
 };
