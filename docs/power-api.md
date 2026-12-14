@@ -80,3 +80,10 @@ Endpoints da documentação, usados em `src/lib/inspection/service.ts`:
 **A confirmar no primeiro envio real (com ok do Genidar):** onde vem o id da inspeção, se o arquivo cru é aceito
 (se o Power recusar com 400/415/422, o código tenta de novo como formulário com o campo `file`) e como as fotos
 aparecem no Power. Até lá a vistoria fica desligada na VIX (`inspection.enabled: false`) e ligada só na demo.
+
+### Teste na VIX (2026-12-14, cotação de teste DalmnGNq, com ok do Genidar)
+- `GET /api/quotation/DalmnGNq` → `inspection: null`, `consultantId: null`.
+- `open-inspection` com JSON `{quotationCode, observation}` → **500** sem mensagem. Sem `quotationCode` no corpo → 412 "Cotação não encontrada", então o corpo JSON é lido.
+- `send-attachment` (arquivo cru e também multipart `file`) → **500**.
+- `send-observation` (query) → **500**, mesmo sendo só texto.
+- Hipóteses: a cotação precisa de consultor (está sem), ou o módulo de vistoria não está ativo na conta. A confirmar com a VIX/suporte do Power.
