@@ -87,3 +87,4 @@ aparecem no Power. Até lá a vistoria fica desligada na VIX (`inspection.enable
 - `send-attachment` (arquivo cru e também multipart `file`) → **500**.
 - `send-observation` (query) → **500**, mesmo sendo só texto.
 - Hipóteses: a cotação precisa de consultor (está sem), ou o módulo de vistoria não está ativo na conta. A confirmar com a VIX/suporte do Power.
+- 2º teste (cotação nova `EBJpBz2E`, "TESTE VISTORIA PV", Fiat Argo 2022, Vitória, plano BASIC gravado por `tppId`, placa TST1A23): `open-inspection`, `send-observation` e `send-attachment` continuam em **500**. Então não é o plano. Restam: consultor na cotação (`slsmnId` vazio), permissão do token/usuário da API ou falha do próprio Power. Perguntar ao suporte do Power.
