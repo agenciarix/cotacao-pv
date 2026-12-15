@@ -17,6 +17,10 @@ export const metadata: Metadata = {
     locale: "pt_BR",
     type: "website",
   },
+  icons: {
+    icon: "/brand/favicon.svg",
+    apple: "/brand/apple-icon.png",
+  },
 };
 
 const PROBLEMS = [
@@ -150,7 +154,7 @@ export default function Home() {
 
       <header className={s.nav}>
         <div className={s.container}>
-          <a href="#" className={s.logo}>Cotação<span>PV</span></a>
+          <a href="#" className={s.logo}><img src="/brand/logo-fundo-escuro.svg" alt="Cotação PV" /></a>
           <nav>
             <a href="#como-funciona">Como funciona</a>
             <a href="#recursos">Recursos</a>
@@ -344,7 +348,7 @@ export default function Home() {
 
       <footer className={s.footer}>
         <div className={s.container}>
-          <span className={s.logo}>Cotação<span>PV</span></span>
+          <span className={s.logo}><img src="/brand/logo-fundo-escuro.svg" alt="Cotação PV" /></span>
           <small>Cotação online white label para associações de proteção veicular.</small>
           <small>Power CRM é marca de seus respectivos donos.</small>
         </div>
