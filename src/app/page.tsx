@@ -63,6 +63,28 @@ const COMPARE: [string, string][] = [
   ["Sem saber qual campanha vendeu", "Origem do lead e Pixel do Meta em cada etapa"],
 ];
 
+const PLANS = [
+  {
+    name: "Start",
+    who: "Até 1.000 placas ativas",
+    price: "397",
+    items: ["500 consultas de placa por mês", "Todos os recursos da cotação online", "Vistoria online por + R$ 147/mês"],
+  },
+  {
+    name: "Pro",
+    who: "De 1.001 a 5.000 placas ativas",
+    price: "697",
+    items: ["2.000 consultas de placa por mês", "Todos os recursos da cotação online", "Vistoria online inclusa"],
+    best: true,
+  },
+  {
+    name: "Plus",
+    who: "Acima de 5.000 placas ativas",
+    price: "1.197",
+    items: ["5.000 consultas de placa por mês", "Todos os recursos da cotação online", "Vistoria online inclusa"],
+  },
+];
+
 const FAQ = [
   {
     q: "Preciso trocar de CRM?",
@@ -86,7 +108,7 @@ const FAQ = [
   },
   {
     q: "Quanto custa?",
-    a: "Depende do porte da associação. Chame no WhatsApp que a gente mostra o sistema funcionando e passa a proposta.",
+    a: "A mensalidade vai de R$ 397 a R$ 1.197, conforme o número de placas ativas da associação, mais a implantação. Os valores e a oferta de lançamento estão na seção de planos.",
   },
 ];
 
@@ -132,6 +154,7 @@ export default function Home() {
           <nav>
             <a href="#como-funciona">Como funciona</a>
             <a href="#recursos">Recursos</a>
+            <a href="#planos">Planos</a>
             <a href="#duvidas">Dúvidas</a>
             <a href="#contato" className={s.navCta}>Falar com a gente</a>
           </nav>
@@ -255,6 +278,41 @@ export default function Home() {
               <p>Você recebe o endereço da sua cotação pronto para colocar no anúncio, no site e na bio.</p>
             </article>
           </div>
+        </div>
+      </section>
+
+      <section id="planos" className={`${s.section} ${s.dark}`}>
+        <div className={s.container}>
+          <span className={s.eyebrow}>Planos</span>
+          <h2 className={s.h2}>Um preço que cabe no tamanho da sua associação.</h2>
+          <div className={s.offer}>
+            <span className={s.soonTag}>Lançamento</span>
+            <p>
+              <b>Os 5 primeiros clientes pagam implantação de R$ 997</b> (em vez de R$ 1.497). Fechando o
+              plano anual, <b>a implantação sai de graça e você ganha 2 meses</b>.
+            </p>
+          </div>
+          <div className={s.plans}>
+            {PLANS.map((p) => (
+              <article key={p.name} className={`${s.plan} ${p.best ? s.planBest : ""}`}>
+                {p.best && <span className={s.planTag}>Recomendado</span>}
+                <h3>{p.name}</h3>
+                <small>{p.who}</small>
+                <div className={s.price}>
+                  <span>R$</span>
+                  <b>{p.price}</b>
+                  <span>/mês</span>
+                </div>
+                <ul>
+                  {p.items.map((i) => <li key={i}>{i}</li>)}
+                </ul>
+                <a href="#contato" className={p.best ? s.btn : s.btnGhost}>Quero o {p.name}</a>
+              </article>
+            ))}
+          </div>
+          <p className={s.planNote}>
+            Implantação de R$ 1.497. Consulta de placa além da franquia: R$ 0,15 cada.
+          </p>
         </div>
       </section>
 
