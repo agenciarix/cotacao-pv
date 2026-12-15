@@ -1,3 +1,5 @@
+import type { InspectionConfig, InspectionState } from "./inspection/types";
+
 export type VehicleType = "carro" | "moto" | "caminhao" | "utilitario";
 
 export const VEHICLE_TYPE_LABEL: Record<VehicleType, string> = {
@@ -137,6 +139,8 @@ export interface Tenant {
   crm: CrmConfig;
   /** Pixel do Meta, opcional. */
   metaPixelId?: string;
+  /** Vistoria online pelo celular. Sem isso, a cotação termina no WhatsApp. */
+  inspection?: InspectionConfig;
 }
 
 export interface Vehicle {
@@ -202,4 +206,6 @@ export interface Lead {
   crmSyncError?: string;
   /** De onde a pessoa veio (UTMs e ids de clique). */
   attribution?: Attribution;
+  /** Vistoria online, criada quando a pessoa conclui a cotação. */
+  inspection?: InspectionState;
 }

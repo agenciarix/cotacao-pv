@@ -6,6 +6,7 @@ import { MetaPixel } from "@/components/MetaPixel";
 import { getTenant } from "@/tenants";
 import { plateLookupEnabled } from "@/lib/vehicles";
 import { whatsappLink } from "@/lib/format";
+import { inspectionMode } from "@/lib/inspection/service";
 
 type Props = { params: Promise<{ tenant: string }> };
 
@@ -20,6 +21,11 @@ const HOW = [
   { title: "Compare os planos", text: "Veja o valor mensal e o que cada plano oferece." },
   { title: "Finalize a cotação", text: "Envie seus dados e fale com um consultor para a vistoria." },
 ];
+
+const HOW_INSPECTION = {
+  propria: { title: "Faça a vistoria pelo celular", text: "Envie seus dados e fotografe o veículo na hora, sem sair de casa." },
+  "app-visto": { title: "Faça a vistoria pelo app", text: "Envie seus dados e fotografe o veículo pelo app Visto, sem sair de casa." },
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const tenant = getTenant((await params).tenant);
@@ -59,6 +65,8 @@ export default async function CotacaoPage({ params }: Props) {
   const h = await headers();
   const viaClientDomain = h.get("x-cotacao-tenant") === tenant.slug;
   const apiBase = viaClientDomain ? `${h.get("x-cotacao-base") ?? ""}/api` : `/api/${tenant.slug}`;
+  const mode = inspectionMode(tenant);
+  const pageBase = viaClientDomain ? (h.get("x-cotacao-base") ?? "") : `/${tenant.slug}`;
   const benefits = branding.benefits ?? [];
   const wa = whatsappLink(branding.whatsapp, `Olá! Quero fazer uma cotação de proteção veicular com a ${branding.name}.`);
   const darkLogo = branding.logoLightUrl;
@@ -116,6 +124,7 @@ export default async function CotacaoPage({ params }: Props) {
               plans={tenant.pricing.plans}
               vehicleTypes={tenant.acceptance.vehicleTypes}
               usageTypes={tenant.acceptance.usageTypes}
+              inspection={mode ? { mode, pageBase } : undefined}
             />
           </div>
         </div>
@@ -125,7 +134,7 @@ export default async function CotacaoPage({ params }: Props) {
         <div className="lp-in">
           <h2 className="lp-h2">Como funciona</h2>
           <ol className="lp-how">
-            {HOW.map((s, i) => (
+            {(mode ? [...HOW.slice(0, 2), HOW_INSPECTION[mode]] : HOW).map((s, i) => (
               <li key={s.title}>
                 <span className="lp-num">{i + 1}</span>
                 <strong>{s.title}</strong>

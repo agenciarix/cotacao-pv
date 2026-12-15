@@ -179,7 +179,10 @@ export async function powerSaveData(
   if (!lead.crmQuoteId) return { ok: true, lead: next };
   try {
     const cityId = await powerCityId(client, data.address.city, data.address.state);
+    // O Power desmarca o plano em qualquer update sem `tppId`; por isso o plano vai junto.
+    const plan = lead.quoteOptions?.find((o) => o.planId === lead.chosenPlanId);
     await update(tenant, lead, client, {
+      ...(plan?.externalId ? { tppId: Number(plan.externalId) } : {}),
       fullName: lead.name,
       email: data.email,
       registration: data.cpf,

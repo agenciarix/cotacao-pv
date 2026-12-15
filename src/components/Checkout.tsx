@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { formatBRL, onlyDigits, whatsappLink } from "@/lib/format";
+import { APP_VISTO } from "@/lib/inspection/defaults";
 import { trackPixel } from "@/lib/pixel";
 import { VEHICLE_TYPE_LABEL, type Branding, type Plan, type UsageType, type Vehicle, type VehicleType } from "@/lib/types";
 
@@ -74,12 +75,18 @@ interface Props {
   plans: Plan[];
   vehicleTypes: VehicleType[];
   usageTypes: UsageType[];
+  /**
+   * Vistoria online depois da cotação. `pageBase` é onde ficam as páginas
+   * (ex.: "" no subdomínio, "/cotacao" no site do cliente, "/vix" no nosso domínio).
+   */
+  inspection?: { mode: "propria" | "app-visto"; pageBase: string };
 }
 
-export function Checkout({ tenant, apiBase, plateLookup = true, coupons = true, branding, plans, vehicleTypes, usageTypes }: Props) {
+export function Checkout({ tenant, apiBase, plateLookup = true, coupons = true, branding, plans, vehicleTypes, usageTypes, inspection }: Props) {
   const api = apiBase ?? `/api/${tenant}`;
   const [lead, setLead] = useState<PublicLead | null>(null);
   const [busy, setBusy] = useState(false);
+  const [openingInspection, setOpeningInspection] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Etapa 1
@@ -443,20 +450,62 @@ export function Checkout({ tenant, apiBase, plateLookup = true, coupons = true, 
       {lead?.step === "concluido" && (
         <div>
           <h1>Cotação enviada!</h1>
-          <p className="sub">
-            {lead.name.split(" ")[0]}, sua cotação do plano <strong>{chosen?.planName}</strong> por{" "}
-            <strong>{chosen ? formatBRL(chosen.monthlyCents) : ""}/mês</strong> foi registrada. Um consultor vai falar com você para a vistoria e a contratação.
-          </p>
+          {inspection?.mode === "propria" ? (
+            <p className="sub">
+              {lead.name.split(" ")[0]}, sua cotação do plano <strong>{chosen?.planName}</strong> por{" "}
+              <strong>{chosen ? formatBRL(chosen.monthlyCents) : ""}/mês</strong> foi registrada. O próximo passo é a vistoria do veículo, que você faz agora pelo celular.
+            </p>
+          ) : inspection?.mode === "app-visto" ? (
+            <>
+              <p className="sub">
+                {lead.name.split(" ")[0]}, sua cotação do plano <strong>{chosen?.planName}</strong> por{" "}
+                <strong>{chosen ? formatBRL(chosen.monthlyCents) : ""}/mês</strong> foi registrada. O próximo passo é a vistoria do veículo, feita por você mesmo pelo app <strong>Visto</strong>.
+              </p>
+              <ol className="ck-next">
+                <li>Baixe o app Visto: <a href={APP_VISTO.android} target="_blank" rel="noreferrer">Android</a> ou <a href={APP_VISTO.ios} target="_blank" rel="noreferrer">iPhone</a>.</li>
+                <li>Chame a gente no WhatsApp para receber o código da sua vistoria.</li>
+                <li>No app, digite o código e tire as fotos que ele pedir.</li>
+              </ol>
+            </>
+          ) : (
+            <p className="sub">
+              {lead.name.split(" ")[0]}, sua cotação do plano <strong>{chosen?.planName}</strong> por{" "}
+              <strong>{chosen ? formatBRL(chosen.monthlyCents) : ""}/mês</strong> foi registrada. Um consultor vai falar com você para a vistoria e a contratação.
+            </p>
+          )}
+          {inspection?.mode === "propria" && (
+            <button
+              className="btn"
+              disabled={openingInspection}
+              onClick={async () => {
+                setError(null);
+                setOpeningInspection(true);
+                try {
+                  const res = await fetch(`${api}/leads/${lead.id}/vistoria`, { method: "POST" });
+                  const data = await res.json();
+                  if (!res.ok) throw new Error(data.error ?? "Não foi possível abrir a vistoria.");
+                  window.location.href = `${inspection.pageBase}/vistoria/${data.key}`;
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : "Não foi possível abrir a vistoria.");
+                  setOpeningInspection(false);
+                }
+              }}
+            >
+              {openingInspection ? "Abrindo..." : "Fazer a vistoria agora"}
+            </button>
+          )}
           <a
-            className="btn"
+            className={inspection?.mode === "propria" ? "btn ghost" : "btn"}
             href={whatsappLink(
               branding.whatsapp,
-              `Olá! Acabei de fazer a cotação ${lead.crmQuoteId ?? ""} do plano ${chosen?.planName ?? ""} para meu ${lead.vehicle?.brand ?? ""} ${lead.vehicle?.model ?? ""}. Quero contratar.`,
+              inspection?.mode === "app-visto"
+                ? `Olá! Acabei de fazer a cotação ${lead.crmQuoteId ?? ""} do plano ${chosen?.planName ?? ""} para meu ${lead.vehicle?.brand ?? ""} ${lead.vehicle?.model ?? ""}. Quero o código para fazer a vistoria no app Visto.`
+                : `Olá! Acabei de fazer a cotação ${lead.crmQuoteId ?? ""} do plano ${chosen?.planName ?? ""} para meu ${lead.vehicle?.brand ?? ""} ${lead.vehicle?.model ?? ""}. Quero contratar.`,
             )}
             target="_blank"
             rel="noreferrer"
           >
-            Falar no WhatsApp agora
+            {inspection?.mode === "propria" ? "Prefiro falar no WhatsApp" : inspection?.mode === "app-visto" ? "Pedir o código da vistoria no WhatsApp" : "Falar no WhatsApp agora"}
           </a>
         </div>
       )}

@@ -1,3 +1,4 @@
+import { DEFAULT_INSPECTION } from "@/lib/inspection/defaults";
 import type { Tenant } from "@/lib/types";
 
 const PLANS = [
@@ -79,4 +80,5 @@ export const demo: Tenant = {
     coupons: { BEMVINDO10: { percentOff: 10, description: "10% na mensalidade" } },
   },
   crm: { provider: "powercrm", mode: "simulado", tokenEnv: "POWER_TOKEN_DEMO" },
+  inspection: DEFAULT_INSPECTION,
 };

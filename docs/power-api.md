@@ -66,3 +66,36 @@ NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt POWER_TOKEN_VI
 - `fipe.dados` é uma lista de modelos FIPE com `score`; usamos em ordem de score.
 - Casamento com o Power (`src/lib/power/plate.ts`): marca pelo nome FIPE, ano pelo ano modelo (ou Zero KM, id 32000), modelo pelo código FIPE (`back` em `cmby`).
 - Se não casar, o checkout mostra o que achou e pede para a pessoa escolher na lista.
+
+## Vistoria online (2026-12-14)
+Endpoints da documentação, usados em `src/lib/inspection/service.ts`:
+
+| Passo | Chamada |
+| --- | --- |
+| Abrir a inspeção | `POST /api/quotation/open-inspection` com JSON `{ quotationCode, observation }`. A resposta é `ResponseEntity` (`body`, `statusCode`); a documentação não diz onde vem o id, então procuramos `id`/`inspectionId` em `body`. |
+| Foto da inspeção | `POST /api/quotation/send-photo?inspectionId=` com o arquivo cru (`application/octet-stream`). |
+| Documento | `POST /api/quotation/send-attachment?quotationCode=` com o arquivo cru. |
+| Resumo | `POST /api/quotation/send-observation?quotationCode=&observation=` |
+
+**A confirmar no primeiro envio real (com ok do Genidar):** onde vem o id da inspeção, se o arquivo cru é aceito
+(se o Power recusar com 400/415/422, o código tenta de novo como formulário com o campo `file`) e como as fotos
+aparecem no Power. Até lá a vistoria fica desligada na VIX (`inspection.enabled: false`) e ligada só na demo.
+
+### Teste na VIX (2026-12-14, cotação de teste DalmnGNq, com ok do Genidar)
+- `GET /api/quotation/DalmnGNq` → `inspection: null`, `consultantId: null`.
+- `open-inspection` com JSON `{quotationCode, observation}` → **500** sem mensagem. Sem `quotationCode` no corpo → 412 "Cotação não encontrada", então o corpo JSON é lido.
+- `send-attachment` (arquivo cru e também multipart `file`) → **500**.
+- `send-observation` (query) → **500**, mesmo sendo só texto.
+- Hipóteses: a cotação precisa de consultor (está sem), ou o módulo de vistoria não está ativo na conta. A confirmar com a VIX/suporte do Power.
+- 2º teste (cotação nova `EBJpBz2E`, "TESTE VISTORIA PV", Fiat Argo 2022, Vitória, plano BASIC gravado por `tppId`, placa TST1A23): `open-inspection`, `send-observation` e `send-attachment` continuam em **500**. Então não é o plano. Restam: consultor na cotação (`slsmnId` vazio), permissão do token/usuário da API ou falha do próprio Power. Perguntar ao suporte do Power.
+- Investigação no painel do Power (2026-12-14, cotação EBJpBz2E):
+  - "Liberar vistoria" exige, nesta ordem: **origem do lead**, **plano selecionado** e **aceite da cotação** (botão "Aceitar" em Cotações, `POST /company/acceptQuotation` no app; não há endpoint público de aceite). A API devolve 500 em vez de dizer o que falta.
+  - `POST /api/quotation/update` **sem `tppId` desmarca o plano** (o `origemId` gravado depois do plano apagou a seleção). `origemId` é aceito no update.
+  - Com os três pré-requisitos, a API ainda deu 500. O painel abre um formulário: quem faz a vistoria (eu mesmo / o associado faz a própria / vistoriador), **tipo de vistoria** (na VIX: Carro 51482, Moto 51481, Revistoria 51483), data e endereço. A vistoria roda no **App Visto** e precisa de um vistoriador responsável; sem o usuário na lista, vai para o usuário padrão da associação. O `open-inspection` público não recebe tipo nem vistoriador, o que explica o 500.
+  - O histórico da cotação registra "A api liberou a vistoria do veículo" a cada chamada, mesmo com o 500.
+
+### Modo de vistoria por associação (15/12/2026)
+
+- `inspection.mode = "app-visto"` (VIX): ao concluir a cotação, o cliente vê os passos do App Visto (baixar o app, pedir o código no WhatsApp, digitar o código). A vistoria é liberada pela equipe no painel do Power; fotos seguem Power → SGA nativamente.
+- `inspection.mode = "propria"` (demo e associações sem Visto): nossa vistoria online. Fotos e documentos ficam no Vercel Blob privado (`BLOB_READ_WRITE_TOKEN`) e aparecem no painel em `/painel` (links protegidos por `PAINEL_CHAVE`). Envio ao Power só com `sendToCrm: true`.
+- `update` dos dados agora reenvia `tppId`, porque o Power desmarca o plano quando ele falta.

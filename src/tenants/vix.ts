@@ -1,3 +1,4 @@
+import { APP_VISTO_INSPECTION } from "@/lib/inspection/defaults";
 import type { Tenant } from "@/lib/types";
 
 /**
@@ -49,4 +50,7 @@ export const vix: Tenant = {
   },
   // Conjunto de dados "Vix Proteçao Veicular (mensagens)" da conta de anúncios 1844479369419572.
   metaPixelId: "1944578693112024",
+  // A VIX faz a vistoria pelo App Visto (Hinova), ligado ao Power: o checkout orienta o
+  // cliente a baixar o app e a equipe libera a vistoria no Power (a API não libera, ver docs/power-api.md).
+  inspection: APP_VISTO_INSPECTION,
 };
