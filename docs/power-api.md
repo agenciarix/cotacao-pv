@@ -88,3 +88,8 @@ aparecem no Power. Até lá a vistoria fica desligada na VIX (`inspection.enable
 - `send-observation` (query) → **500**, mesmo sendo só texto.
 - Hipóteses: a cotação precisa de consultor (está sem), ou o módulo de vistoria não está ativo na conta. A confirmar com a VIX/suporte do Power.
 - 2º teste (cotação nova `EBJpBz2E`, "TESTE VISTORIA PV", Fiat Argo 2022, Vitória, plano BASIC gravado por `tppId`, placa TST1A23): `open-inspection`, `send-observation` e `send-attachment` continuam em **500**. Então não é o plano. Restam: consultor na cotação (`slsmnId` vazio), permissão do token/usuário da API ou falha do próprio Power. Perguntar ao suporte do Power.
+- Investigação no painel do Power (2026-12-14, cotação EBJpBz2E):
+  - "Liberar vistoria" exige, nesta ordem: **origem do lead**, **plano selecionado** e **aceite da cotação** (botão "Aceitar" em Cotações, `POST /company/acceptQuotation` no app; não há endpoint público de aceite). A API devolve 500 em vez de dizer o que falta.
+  - `POST /api/quotation/update` **sem `tppId` desmarca o plano** (o `origemId` gravado depois do plano apagou a seleção). `origemId` é aceito no update.
+  - Com os três pré-requisitos, a API ainda deu 500. O painel abre um formulário: quem faz a vistoria (eu mesmo / o associado faz a própria / vistoriador), **tipo de vistoria** (na VIX: Carro 51482, Moto 51481, Revistoria 51483), data e endereço. A vistoria roda no **App Visto** e precisa de um vistoriador responsável; sem o usuário na lista, vai para o usuário padrão da associação. O `open-inspection` público não recebe tipo nem vistoriador, o que explica o 500.
+  - O histórico da cotação registra "A api liberou a vistoria do veículo" a cada chamada, mesmo com o 500.
