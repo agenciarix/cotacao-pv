@@ -23,7 +23,8 @@
 .nav nav a:hover { color: #fff; }
 .navCta { background: var(--lime); color: var(--ink) !important; padding: 9px 16px; border-radius: 999px; }
 .logo { font-weight: 800; font-size: 1.25rem; color: #fff; text-decoration: none; letter-spacing: -.02em; }
-.logo span { background: var(--lime); color: var(--ink); border-radius: 6px; padding: 1px 6px; margin-left: 4px; }
+.logo { display: inline-flex; align-items: center; }
+.logo img { height: 40px; width: auto; display: block; }
 
 /* hero */
 .hero { background: radial-gradient(1000px 500px at 85% 10%, rgba(59,108,255,.35), transparent 60%), radial-gradient(700px 400px at 0% 100%, rgba(184,243,74,.12), transparent 60%), var(--ink); color: #fff; padding: 72px 0 96px; }
