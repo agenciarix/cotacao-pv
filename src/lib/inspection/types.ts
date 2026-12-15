@@ -31,9 +31,23 @@ export interface InspectionDocumentSpec {
 /** Onde a vistoria entra no checkout. Só "apos-dados" existe enquanto não há pagamento. */
 export type InspectionStage = "apos-dados" | "apos-pagamento";
 
+/**
+ * Como a associação faz a vistoria:
+ * - "propria": a nossa vistoria pelo navegador; fotos ficam no nosso sistema (painel).
+ * - "app-visto": a associação usa o App Visto (Hinova) ligado ao Power; o checkout
+ *   orienta o cliente a baixar o app e a equipe libera a vistoria no Power.
+ */
+export type InspectionMode = "propria" | "app-visto";
+
 export interface InspectionConfig {
   enabled: boolean;
+  mode: InspectionMode;
   stage: InspectionStage;
+  /**
+   * Também tenta mandar as fotos para o Power (open-inspection/send-photo).
+   * Desligado: em 14/12/2026 a API do Power devolveu 500 nesses endpoints (ver docs/power-api.md).
+   */
+  sendToCrm?: boolean;
   /** Prazo para concluir, em horas, contado de quando o link é criado. */
   deadlineHours: number;
   /** Quantas vezes a pessoa pode começar a vistoria. */
@@ -62,6 +76,9 @@ export interface InspectionPhotoRecord extends PhotoStamp {
   item: string;
   receivedAt: string;
   bytes: number;
+  contentType?: string;
+  /** Caminho do arquivo no nosso armazenamento. */
+  storedAt?: string;
   /** Enviada ao CRM. */
   sent: boolean;
   error?: string;

@@ -93,3 +93,9 @@ aparecem no Power. Até lá a vistoria fica desligada na VIX (`inspection.enable
   - `POST /api/quotation/update` **sem `tppId` desmarca o plano** (o `origemId` gravado depois do plano apagou a seleção). `origemId` é aceito no update.
   - Com os três pré-requisitos, a API ainda deu 500. O painel abre um formulário: quem faz a vistoria (eu mesmo / o associado faz a própria / vistoriador), **tipo de vistoria** (na VIX: Carro 51482, Moto 51481, Revistoria 51483), data e endereço. A vistoria roda no **App Visto** e precisa de um vistoriador responsável; sem o usuário na lista, vai para o usuário padrão da associação. O `open-inspection` público não recebe tipo nem vistoriador, o que explica o 500.
   - O histórico da cotação registra "A api liberou a vistoria do veículo" a cada chamada, mesmo com o 500.
+
+### Modo de vistoria por associação (15/12/2026)
+
+- `inspection.mode = "app-visto"` (VIX): ao concluir a cotação, o cliente vê os passos do App Visto (baixar o app, pedir o código no WhatsApp, digitar o código). A vistoria é liberada pela equipe no painel do Power; fotos seguem Power → SGA nativamente.
+- `inspection.mode = "propria"` (demo e associações sem Visto): nossa vistoria online. Fotos e documentos ficam no Vercel Blob privado (`BLOB_READ_WRITE_TOKEN`) e aparecem no painel em `/painel` (links protegidos por `PAINEL_CHAVE`). Envio ao Power só com `sendToCrm: true`.
+- `update` dos dados agora reenvia `tppId`, porque o Power desmarca o plano quando ele falta.

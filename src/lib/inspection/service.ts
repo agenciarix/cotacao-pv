@@ -2,6 +2,7 @@ import { powerClientFor, type PowerClient } from "../power/client";
 import { logCrm, updateLead } from "../store";
 import type { Lead, Tenant } from "../types";
 import { DEFAULT_INSPECTION } from "./defaults";
+import { saveFile } from "./storage";
 import type { InspectionConfig, InspectionPhotoRecord, InspectionState, PhotoStamp } from "./types";
 
 /** Regras da vistoria online, separadas das rotas para poder testar. */
@@ -10,10 +11,16 @@ export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
 const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const DOC_TYPES = [...PHOTO_TYPES, "application/pdf"];
 
+/** Vistoria própria (pelo navegador) ligada para o cliente. */
 export function inspectionConfig(tenant: Tenant): InspectionConfig | undefined {
   const cfg = tenant.inspection;
-  if (!cfg?.enabled) return undefined;
+  if (!cfg?.enabled || cfg.mode !== "propria") return undefined;
   return cfg;
+}
+
+/** Como a vistoria aparece no fim do checkout (ou undefined se não houver). */
+export function inspectionMode(tenant: Tenant) {
+  return tenant.inspection?.enabled ? tenant.inspection.mode : undefined;
 }
 
 export { DEFAULT_INSPECTION };
@@ -186,18 +193,29 @@ export async function receiveUpload(tenant: Tenant, lead: Lead, input: UploadInp
     item: input.item,
     receivedAt: now.toISOString(),
     bytes: input.data.byteLength,
+    contentType: input.contentType,
     sent: false,
     ...input.stamp,
   };
   const filename = `vistoria-${s.code}-${input.item}.${extOf(input.contentType)}`;
 
-  let client: PowerClient | undefined;
+  // 1) Guarda no nosso armazenamento. Sem isso, a foto não vale.
   try {
-    client = powerOf(tenant, power);
+    record.storedAt = await saveFile(`vistorias/${tenant.slug}/${lead.id}/${filename}`, input.data, input.contentType);
   } catch (err) {
-    record.error = message(err);
+    console.error(`[vistoria] ${tenant.slug} ${lead.id} ${input.item}: ${message(err)}`);
+    return { ok: false, status: 503, error: "Não conseguimos guardar esta foto agora. Tente de novo." };
   }
 
+  // 2) Opcional: manda também para o CRM. Falha aqui não trava a vistoria.
+  let client: PowerClient | undefined;
+  if (cfg.sendToCrm) {
+    try {
+      client = powerOf(tenant, power);
+    } catch (err) {
+      record.error = message(err);
+    }
+  }
   if (client && lead.crmQuoteId) {
     try {
       if (kind === "foto") {
@@ -211,21 +229,14 @@ export async function receiveUpload(tenant: Tenant, lead: Lead, input: UploadInp
     } catch (err) {
       record.error = message(err);
       console.error(`[vistoria] ${tenant.slug} ${lead.crmQuoteId} ${input.item}: ${record.error}`);
-      await log(tenant, lead, { vistoria: kind, item: input.item, bytes: record.bytes }, `erro: ${record.error}`);
+      await log(tenant, lead, { vistoria: kind, item: input.item, bytes: record.bytes }, `erro no CRM: ${record.error}`);
     }
-  } else if (!client) {
-    // Modo simulado: só registra o que seria enviado.
-    await log(tenant, lead, { vistoria: kind, item: input.item, bytes: record.bytes, ...input.stamp }, "simulado");
-  } else {
-    record.error = "Cotação sem código no Power.";
   }
 
   const cur = lead.inspection!;
   // Uma foto refeita substitui a anterior no registro.
   const photos = [...cur.photos.filter((p) => p.item !== input.item), record];
-  const next = await updateLead(lead, { inspection: { ...cur, photos } });
-  if (client && !record.sent) return { ok: false, status: 502, error: "Não conseguimos enviar esta foto agora. Tente de novo." };
-  return { ok: true, lead: next };
+  return { ok: true, lead: await updateLead(lead, { inspection: { ...cur, photos } }) };
 }
 
 /** Itens obrigatórios que ainda faltam. */
@@ -255,7 +266,7 @@ export async function finishInspection(tenant: Tenant, lead: Lead, observation: 
     `Vistoria online concluída (código ${s.code}).`,
     `${s.photos.length} arquivos, tentativa ${s.attempts} de ${cfg.maxAttempts}.`,
     gps ? `GPS da 1ª foto: ${gps.lat?.toFixed(5)}, ${gps.lng?.toFixed(5)} (±${Math.round(gps.accuracy ?? 0)} m).` : "",
-    failed ? `${failed} arquivo(s) não chegaram ao Power; ver painel.` : "",
+    failed ? `${failed} arquivo(s) não chegaram ao CRM; ver painel.` : "",
     obs ? `Observação do cliente: ${obs}` : "",
   ]
     .filter(Boolean)
@@ -263,7 +274,7 @@ export async function finishInspection(tenant: Tenant, lead: Lead, observation: 
 
   let client: PowerClient | undefined;
   try {
-    client = powerOf(tenant, power);
+    client = cfg.sendToCrm ? powerOf(tenant, power) : undefined;
   } catch {
     client = undefined;
   }
@@ -275,7 +286,7 @@ export async function finishInspection(tenant: Tenant, lead: Lead, observation: 
       crmError = message(err);
     }
   }
-  await log(tenant, lead, { vistoria: "concluida", resumo: summary }, crmError ? `erro: ${crmError}` : client ? "enviado" : "simulado");
+  await log(tenant, lead, { vistoria: "concluida", resumo: summary }, crmError ? `erro: ${crmError}` : client ? "enviado" : "guardada no painel");
   return {
     ok: true,
     lead: await updateLead(lead, {

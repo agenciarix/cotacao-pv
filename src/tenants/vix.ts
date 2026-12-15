@@ -1,4 +1,4 @@
-import { DEFAULT_INSPECTION } from "@/lib/inspection/defaults";
+import { APP_VISTO_INSPECTION } from "@/lib/inspection/defaults";
 import type { Tenant } from "@/lib/types";
 
 /**
@@ -50,7 +50,7 @@ export const vix: Tenant = {
   },
   // Conjunto de dados "Vix Proteçao Veicular (mensagens)" da conta de anúncios 1844479369419572.
   metaPixelId: "1944578693112024",
-  // Vistoria online com o roteiro padrão até a VIX informar a lista de fotos dela.
-  // Desligada até o primeiro envio de teste ao Power confirmar o formato das fotos.
-  inspection: { ...DEFAULT_INSPECTION, enabled: false },
+  // A VIX faz a vistoria pelo App Visto (Hinova), ligado ao Power: o checkout orienta o
+  // cliente a baixar o app e a equipe libera a vistoria no Power (a API não libera, ver docs/power-api.md).
+  inspection: APP_VISTO_INSPECTION,
 };

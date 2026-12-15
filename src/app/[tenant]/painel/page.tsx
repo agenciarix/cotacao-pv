@@ -15,20 +15,41 @@ type Props = {
  * Painel provisório: leads e o que foi (ou seria) enviado ao Power CRM.
  * Em produção, exige PAINEL_CHAVE na URL (?chave=...). Vira painel com login na fase seguinte.
  */
-function inspectionSummary(l: Lead) {
+function inspectionSummary(l: Lead, fileUrl: (item: string) => string) {
   const v = l.inspection;
   if (!v) return "—";
+  const files = v.photos.filter((p) => p.storedAt);
   const failed = v.photos.filter((p) => p.error).length;
-  return [
+  const status = [
     v.status === "enviada" ? "Enviada" : `Pendente (até ${new Date(v.expiresAt).toLocaleString("pt-BR")})`,
     `código ${v.code}`,
     `${v.photos.length} arquivos`,
     `tentativa ${v.attempts}`,
-    failed ? `${failed} com erro no Power` : "",
-    v.crmError ? `Erro: ${v.crmError}` : "",
+    failed ? `${failed} com erro no CRM` : "",
   ]
     .filter(Boolean)
     .join(" · ");
+  return (
+    <>
+      {status}
+      {v.observation ? <div>Obs.: {v.observation}</div> : null}
+      {files.length > 0 && (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 4 }}>
+          {files.map((p) => (
+            <a
+              key={p.item}
+              href={fileUrl(p.item)}
+              target="_blank"
+              rel="noreferrer"
+              title={`${new Date(p.takenAt).toLocaleString("pt-BR")}${p.lat != null ? ` · ${p.lat}, ${p.lng} (±${Math.round(p.accuracy ?? 0)} m)` : ""}`}
+            >
+              {p.item}
+            </a>
+          ))}
+        </div>
+      )}
+    </>
+  );
 }
 
 export default async function PainelPage({ params, searchParams }: Props) {
@@ -65,7 +86,7 @@ export default async function PainelPage({ params, searchParams }: Props) {
                   <td>{l.vehicle ? `${l.vehicle.brand} ${l.vehicle.model} ${l.vehicle.year}` : "—"}</td>
                   <td>{plan ? `${plan.planName} ${formatBRL(plan.monthlyCents)}` : "—"}</td>
                   <td>{l.crmSyncError ? `Erro: ${l.crmSyncError}` : l.crmQuoteId ?? "—"}</td>
-                  <td>{inspectionSummary(l)}</td>
+                  <td>{inspectionSummary(l, (item) => `/api/${tenant.slug}/painel/vistoria/${l.id}?item=${encodeURIComponent(item)}${chave ? `&chave=${encodeURIComponent(chave)}` : ""}`)}</td>
                 </tr>
               );
             })}

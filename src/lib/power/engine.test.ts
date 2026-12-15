@@ -97,7 +97,7 @@ describe("checkout no modo Power", () => {
     );
     if (!d.ok) throw new Error(d.error);
     expect(d.lead.step).toBe("concluido");
-    expect(calls.at(-1)!.body).toMatchObject({ code: "Q123", registration: "52998224725", addressZipcode: "29111400", city: 3205, fullName: "Maria Souza" });
+    expect(calls.at(-1)!.body).toMatchObject({ code: "Q123", tppId: 55, registration: "52998224725", addressZipcode: "29111400", city: 3205, fullName: "Maria Souza" });
     expect((await listCrmLog("vix")).length).toBe(4);
   });
 

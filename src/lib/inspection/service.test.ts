@@ -3,6 +3,7 @@ import { demo } from "@/tenants/demo";
 import { vix } from "@/tenants/vix";
 import { findInspectionId, PowerClient } from "../power/client";
 import { createLead, getLead, listCrmLog, resetStore, updateLead } from "../store";
+import { readFile, resetFiles } from "./storage";
 import type { Lead, Tenant } from "../types";
 import { DEFAULT_INSPECTION } from "./defaults";
 import {
@@ -17,7 +18,7 @@ import {
   tokenMatches,
 } from "./service";
 
-const vixOn: Tenant = { ...vix, inspection: { ...DEFAULT_INSPECTION, enabled: true } };
+const vixOn: Tenant = { ...vix, inspection: { ...DEFAULT_INSPECTION, enabled: true, sendToCrm: true } };
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
 const stamp = { takenAt: "2026-12-14T20:00:00.000Z", lat: -20.31, lng: -40.31, accuracy: 12 };
 
@@ -44,7 +45,10 @@ function fakePower(opts: { openResponse?: unknown; photoStatus?: number } = {}) 
   return { client: new PowerClient("tok", "https://power.test", fetchImpl), calls };
 }
 
-beforeEach(() => resetStore());
+beforeEach(() => {
+  resetStore();
+  resetFiles();
+});
 
 describe("criação e link", () => {
   it("só cria depois de concluir a cotação, e o link acha a cotação", async () => {
@@ -67,8 +71,9 @@ describe("criação e link", () => {
     expect(again.ok && again.lead.inspection!.token).toBe(s.token);
   });
 
-  it("cliente sem vistoria ligada", async () => {
+  it("cliente com App Visto não usa a vistoria própria", async () => {
     const lead = await concludedLead(vix);
+    expect(vix.inspection?.mode).toBe("app-visto");
     expect(await ensureInspection(vix, lead)).toMatchObject({ ok: false, status: 404 });
   });
 });
@@ -104,13 +109,17 @@ async function started(tenant: Tenant, crmQuoteId?: string) {
 }
 
 describe("envio de fotos", () => {
-  it("modo simulado: registra sem chamar o Power", async () => {
+  it("guarda a foto no nosso armazenamento, sem chamar o CRM", async () => {
     const lead = await started(demo);
     const r = await receiveUpload(demo, lead, { item: "frente", contentType: "image/jpeg", data: JPEG, stamp });
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.lead.inspection!.photos).toMatchObject([{ item: "frente", sent: false, lat: -20.31 }]);
-    expect((await listCrmLog("demo"))[0].result).toBe("simulado");
+    const rec = r.lead.inspection!.photos[0];
+    expect(rec).toMatchObject({ item: "frente", sent: false, lat: -20.31, contentType: "image/jpeg" });
+    expect(rec.storedAt).toContain(`vistorias/demo/${lead.id}/`);
+    const f = await readFile(rec.storedAt!);
+    expect(f?.contentType).toBe("image/jpeg");
+    expect(await listCrmLog("demo")).toHaveLength(0);
   });
 
   it("recusa foto fora do roteiro, sem GPS, de galeria (não JPEG) e antes de começar", async () => {
@@ -151,16 +160,16 @@ describe("envio de fotos", () => {
     expect(r.lead.inspection!.photos.every((p) => p.sent)).toBe(true);
   });
 
-  it("Power recusa o arquivo cru: tenta de novo como formulário", async () => {
+  it("Power recusa o arquivo cru: tenta de novo como formulário, e a foto fica guardada mesmo assim", async () => {
     const { client, calls } = fakePower({ photoStatus: 415 });
     const lead = await started(vixOn, "Q123");
     const r = await receiveUpload(vixOn, lead, { item: "frente", contentType: "image/jpeg", data: JPEG, stamp }, client);
-    // As duas tentativas falham no Power falso (415 sempre): a foto fica com erro para reenviar.
-    expect(r).toMatchObject({ ok: false, status: 502 });
+    // As duas tentativas falham no Power falso (415 sempre): a foto fica com o erro, mas guardada.
+    expect(r.ok).toBe(true);
     const photoCalls = calls.filter((c) => c.path.startsWith("/api/quotation/send-photo"));
     expect(photoCalls).toHaveLength(2);
     expect(photoCalls[1].body).toBeInstanceOf(FormData);
-    expect((await getLead("vix", lead.id))!.inspection!.photos[0]).toMatchObject({ sent: false, error: expect.stringMatching(/415/) });
+    expect((await getLead("vix", lead.id))!.inspection!.photos[0]).toMatchObject({ sent: false, storedAt: expect.any(String), error: expect.stringMatching(/415/) });
   });
 });
 

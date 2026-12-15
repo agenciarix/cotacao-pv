@@ -6,6 +6,7 @@ import type { InspectionConfig } from "./types";
  */
 export const DEFAULT_INSPECTION: InspectionConfig = {
   enabled: true,
+  mode: "propria",
   stage: "apos-dados",
   deadlineHours: 72,
   maxAttempts: 3,
@@ -49,3 +50,12 @@ export const DEFAULT_INSPECTION: InspectionConfig = {
     { id: "comprovante", name: "Comprovante de residência", description: "Conta de luz, água ou telefone dos últimos 3 meses.", required: false },
   ],
 };
+
+/** Lojas do App Visto (Hinova). */
+export const APP_VISTO = {
+  android: "https://play.google.com/store/apps/details?id=com.movbr.android.vistoria",
+  ios: "https://apps.apple.com/br/app/id1528046192",
+};
+
+/** Associação que faz a vistoria pelo App Visto. */
+export const APP_VISTO_INSPECTION: InspectionConfig = { ...DEFAULT_INSPECTION, mode: "app-visto" };
